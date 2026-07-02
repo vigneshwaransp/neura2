@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NEURA — Deploy Wall</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Permanent+Marker&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --paper:#F5EFE0;
+  --ink:#181410;
+  --yellow:#FFD400;
+  --magenta:#FF2E93;
+  --blue:#2E6BFF;
+  --green:#2BD97C;
+  --red:#FF4327;
+  --orange:#FF7A1A;
+  --lilac:#B58CFF;
+  --cream:#FBF6E9;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink);
+  color:var(--ink);
+  font-family:'Space Mono',monospace;
+  min-height:100vh;
+  position:relative;
+}
+/* grain + halftone atmosphere */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size:5px 5px;
+  mix-blend-mode:overlay;
+}
+.page{
+  position:relative;
+  z-index:1;
+  background:var(--paper);
+  background-image:
+    radial-gradient(circle, rgba(24,20,16,0.09) 1.4px, transparent 1.4px);
+  background-size:20px 20px;
+  min-height:100vh;
+  margin:14px;
+  border:5px solid var(--ink);
+  box-shadow:0 0 0 3px var(--paper), 0 0 0 8px var(--ink);
+}
+
+/* ===== Marquee strip ===== */
+.marquee{
+  background:var(--ink);
+  color:var(--yellow);
+  overflow:hidden;
+  white-space:nowrap;
+  border-bottom:5px solid var(--ink);
+  font-family:'Permanent Marker',cursive;
+  font-size:14px;
+  letter-spacing:2px;
+  padding:7px 0;
+}
+.marquee div{
+  display:inline-block;
+  animation:scroll 22s linear infinite;
+}
+.marquee span{margin:0 22px; opacity:.92;}
+@keyframes scroll{
+  from{transform:translateX(0);}
+  to{transform:translateX(-50%);}
+}
+
+/* ===== Header ===== */
+.header{
+  border-bottom:5px solid var(--ink);
+  padding:36px 32px 30px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  flex-wrap:wrap;
+  position:relative;
+  overflow:hidden;
+}
+.header::after{
+  content:"";
+  position:absolute;
+  right:-60px; top:-60px;
+  width:220px; height:220px;
+  background:
+    repeating-conic-gradient(var(--yellow) 0deg 8deg, transparent 8deg 16deg);
+  border-radius:50%;
+  opacity:.5;
+  z-index:0;
+  pointer-events:none;
+}
+.headerLeft{position:relative; z-index:1;}
+.wordmark{
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(42px,7.5vw,84px);
+  line-height:0.85;
+  display:flex;
+  flex-wrap:wrap;
+}
+.wordmark span{
+  padding:2px 10px;
+  color:var(--cream);
+  -webkit-text-stroke:1.5px var(--ink);
+  position:relative;
+  display:inline-block;
+}
+.wordmark span:nth-child(4n+1){background:var(--magenta); transform:rotate(-4deg);}
+.wordmark span:nth-child(4n+2){background:var(--blue); transform:rotate(3deg); color:#fff;}
+.wordmark span:nth-child(4n+3){background:var(--yellow); transform:rotate(-2deg); color:var(--ink);}
+.wordmark span:nth-child(4n+4){background:var(--green); transform:rotate(4deg);}
+.tagline{
+  font-family:'Permanent Marker',cursive;
+  font-size:14px;
+  letter-spacing:.5px;
+  transform:rotate(-3deg);
+  border:2.5px solid var(--ink);
+  padding:7px 12px;
+  background:var(--lilac);
+  box-shadow:4px 4px 0 var(--ink);
+  white-space:nowrap;
+  display:inline-block;
+  margin-top:16px;
+}
+.addBtn{
+  position:relative; z-index:1;
+  font-family:'Bungee',sans-serif;
+  font-size:14px;
+  background:var(--yellow);
+  color:var(--ink);
+  border:3.5px solid var(--ink);
+  padding:16px 24px;
+  cursor:pointer;
+  box-shadow:7px 7px 0 var(--magenta), 7px 7px 0 3.5px var(--ink);
+  transition:transform .12s, box-shadow .12s;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+.addBtn:hover{transform:translate(-4px,-4px); box-shadow:11px 11px 0 var(--magenta), 11px 11px 0 3.5px var(--ink);}
+.addBtn:active{transform:translate(1px,1px); box-shadow:2px 2px 0 var(--magenta), 2px 2px 0 3.5px var(--ink);}
+
+/* ===== Toolbar ===== */
+.toolbar{
+  padding:22px 32px;
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  align-items:center;
+  border-bottom:3.5px solid var(--ink);
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 16px, rgba(24,20,16,0.035) 16px 32px);
+}
+.search{
+  font-family:'Space Mono',monospace;
+  font-weight:700;
+  font-size:14px;
+  border:3px solid var(--ink);
+  padding:11px 14px;
+  min-width:220px;
+  flex:1;
+  max-width:340px;
+  outline:none;
+  background:var(--cream);
+  box-shadow:4px 4px 0 var(--ink);
+}
+.search::placeholder{color:#8a8071;}
+.filters{display:flex; gap:9px; flex-wrap:wrap;}
+.filterBtn{
+  font-family:'Bungee',sans-serif;
+  font-size:11px;
+  text-transform:uppercase;
+  border:2.5px solid var(--ink);
+  background:var(--cream);
+  padding:10px 15px;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s, background .1s;
+}
+.filterBtn:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+.filterBtn.active{background:var(--magenta); color:#fff;}
+.stats{
+  margin-left:auto;
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  font-weight:700;
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  background:var(--ink);
+  color:var(--cream);
+  padding:10px 16px;
+  border:2.5px solid var(--ink);
+  transform:rotate(-.6deg);
+}
+.stats b{font-size:16px; font-family:'Bungee',sans-serif;}
+.dot{display:inline-block;width:9px;height:9px;margin-right:5px;border:1.5px solid var(--cream); border-radius:50%;}
+
+/* ===== Grid ===== */
+.grid{
+  padding:36px 32px 60px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(290px,1fr));
+  gap:40px 32px;
+}
+.card{
+  background:var(--cream);
+  border:3px solid var(--ink);
+  box-shadow:8px 8px 0 var(--ink);
+  padding:22px 20px 18px;
+  position:relative;
+  overflow:visible;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+}
+.card:nth-child(6n+1){transform:rotate(-1.4deg);}
+.card:nth-child(6n+2){transform:rotate(1deg);}
+.card:nth-child(6n+3){transform:rotate(-.6deg);}
+.card:nth-child(6n+4){transform:rotate(1.6deg);}
+.card:nth-child(6n+5){transform:rotate(-1deg);}
+.card:nth-child(6n+6){transform:rotate(.8deg);}
+.card:hover{transform:rotate(0deg) translate(-4px,-4px) scale(1.015); box-shadow:12px 12px 0 var(--ink); z-index:5;}
+
+.card .del{
+  position:absolute;
+  top:-16px;
+  left:14px;
+  width:30px; height:30px;
+  border:2.5px solid var(--ink);
+  background:var(--cream);
+  font-weight:700;
+  font-family:'Bungee',sans-serif;
+  font-size:13px;
+  cursor:pointer;
+  line-height:1;
+  z-index:4;
+  box-shadow:3px 3px 0 var(--ink);
+  transform:rotate(6deg);
+  transition:transform .1s, box-shadow .1s, background .1s;
+}
+.card .del:hover{background:var(--red); color:#fff; transform:rotate(0deg) translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+.card .mine{
+  position:absolute;
+  top:-16px;
+  left:14px;
+  font-family:'Permanent Marker',cursive;
+  font-size:11px;
+  color:var(--ink);
+  background:var(--yellow);
+  border:2px solid var(--ink);
+  padding:3px 8px;
+  transform:rotate(-5deg);
+  z-index:3;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.banner{
+  margin:18px 32px 0;
+  font-family:'Space Mono',monospace;
+  font-size:11.5px;
+  font-weight:700;
+  background:var(--cream);
+  border:2.5px solid var(--ink);
+  padding:10px 14px;
+  box-shadow:4px 4px 0 var(--ink);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transform:rotate(-.4deg);
+}
+.banner .bIcon{font-family:'Bungee',sans-serif; font-size:13px;}
+.loadingNote{
+  grid-column:1/-1;
+  font-family:'Permanent Marker',cursive;
+  font-size:18px;
+  text-align:center;
+  padding:50px 20px;
+  color:#5c5344;
+}
+.card .stamp{
+  position:absolute;
+  top:-16px;
+  right:14px;
+  z-index:3;
+  font-family:'Bungee',sans-serif;
+  font-size:10.5px;
+  letter-spacing:.5px;
+  padding:6px 11px;
+  border:2.5px solid var(--ink);
+  transform:rotate(-6deg);
+  text-transform:uppercase;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.stamp.live{background:var(--green);}
+.stamp.building{background:var(--blue); color:#fff;}
+.stamp.down{background:var(--red); color:#fff;}
+
+.sticker{
+  position:absolute;
+  pointer-events:none;
+  z-index:2;
+  user-select:none;
+}
+.sticker.tape{
+  width:60px; height:24px;
+  background:rgba(255,212,0,0.82);
+  border:1.5px solid rgba(24,20,16,0.55);
+  top:-13px; left:-16px;
+  transform:rotate(-16deg);
+  box-shadow:1px 1px 2px rgba(0,0,0,0.25);
+}
+.sticker.tape.alt{
+  background:rgba(181,140,255,0.78);
+  top:auto; bottom:-13px; right:-18px; left:auto;
+  transform:rotate(10deg);
+}
+.sticker.star{
+  font-size:28px;
+  color:var(--orange);
+  -webkit-text-stroke:1.5px var(--ink);
+  top:-20px; right:-12px;
+  transform:rotate(14deg);
+}
+.sticker.circle{
+  width:46px; height:46px;
+  border:2.5px solid var(--ink);
+  border-radius:50%;
+  background:var(--green);
+  color:var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bungee',sans-serif;
+  font-size:8px; text-transform:uppercase;
+  text-align:center; line-height:1.15;
+  bottom:-18px; left:-18px;
+  transform:rotate(-9deg);
+  box-shadow:2px 2px 0 var(--ink);
+  white-space:pre-line;
+}
+.sticker.badge{
+  font-size:22px;
+  bottom:-15px; right:-15px;
+  transform:rotate(-11deg);
+  filter:drop-shadow(2px 2px 0 var(--ink));
+}
+.sticker.paperclip{
+  font-size:24px;
+  top:-18px; left:50%;
+  transform:translateX(-50%) rotate(4deg);
+  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.3));
+}
+.sticker.scribble{
+  font-family:'Permanent Marker',cursive;
+  font-size:20px;
+  color:var(--magenta);
+  top:38%; right:-20px;
+  transform:rotate(-8deg);
+}
+
+.card h3{
+  font-family:'Bungee',sans-serif;
+  font-size:20px;
+  margin:16px 0 10px;
+  line-height:1.15;
+  word-break:break-word;
+  color:var(--ink);
+}
+.card p.desc{
+  font-family:'Space Mono',monospace;
+  font-size:12.5px;
+  line-height:1.55;
+  margin:0 0 14px;
+  color:#3a352c;
+}
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+.tag{
+  font-family:'Space Mono',monospace;
+  font-size:10.5px;
+  font-weight:700;
+  border:2px solid var(--ink);
+  padding:3px 9px;
+  background:var(--lilac);
+  text-transform:uppercase;
+  transform:rotate(-1deg);
+}
+.tag:nth-child(3n+2){background:var(--yellow); transform:rotate(1deg);}
+.tag:nth-child(3n+3){background:#fff; transform:rotate(-.5deg);}
+.cardFooter{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:2.5px dashed var(--ink);
+  padding-top:13px;
+  gap:10px;
+}
+.visit{
+  font-family:'Bungee',sans-serif;
+  font-size:11px;
+  text-decoration:none;
+  color:var(--ink);
+  background:var(--yellow);
+  border:2.5px solid var(--ink);
+  padding:9px 13px;
+  box-shadow:3px 3px 0 var(--ink);
+  white-space:nowrap;
+  transition:transform .1s, box-shadow .1s;
+}
+.visit:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink); display:inline-block;}
+.meta{font-family:'Space Mono',monospace; font-size:10px; color:#71695a; line-height:1.5;}
+
+.empty{
+  grid-column:1/-1;
+  border:3px dashed var(--ink);
+  padding:70px 20px;
+  text-align:center;
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(22px,4vw,34px);
+  color:var(--ink);
+  background:repeating-linear-gradient(135deg, var(--cream) 0 14px, #f0e4bf 14px 28px);
+  transform:rotate(-.5deg);
+}
+.empty span{font-family:'Permanent Marker',cursive; font-size:15px; display:block; margin-top:14px; font-weight:400; color:#5c5344;}
+
+/* ===== Modal ===== */
+.overlay{
+  position:fixed; inset:0; background:rgba(24,20,16,0.72);
+  display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
+  backdrop-filter:blur(1px);
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--cream);
+  border:4px solid var(--ink);
+  box-shadow:12px 12px 0 var(--magenta), 12px 12px 0 4px var(--ink);
+  width:100%; max-width:460px;
+  padding:28px;
+  max-height:90vh;
+  overflow-y:auto;
+  transform:rotate(-.4deg);
+}
+.modal h2{
+  font-family:'Bungee',sans-serif;
+  font-size:24px;
+  margin:0 0 20px;
+  background:var(--magenta);
+  color:#fff;
+  display:inline-block;
+  padding:6px 12px;
+  transform:rotate(-1.5deg);
+  border:2.5px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+}
+.field{margin-bottom:16px;}
+.field label{
+  display:block;
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  letter-spacing:.5px;
+}
+.field input, .field textarea, .field select{
+  width:100%;
+  border:2.5px solid var(--ink);
+  padding:10px 12px;
+  font-family:'Space Mono',monospace;
+  font-size:14px;
+  outline:none;
+  resize:vertical;
+  background:#fff;
+}
+.field input:focus, .field textarea:focus, .field select:focus{box-shadow:3px 3px 0 var(--ink);}
+.modalBtns{display:flex; gap:12px; margin-top:6px;}
+.saveBtn, .cancelBtn{
+  flex:1;
+  font-family:'Bungee',sans-serif;
+  text-transform:uppercase;
+  font-size:12.5px;
+  border:2.5px solid var(--ink);
+  padding:13px;
+  cursor:pointer;
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s;
+}
+.saveBtn{background:var(--green);}
+.cancelBtn{background:#fff;}
+.saveBtn:hover, .cancelBtn:hover{transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--ink);}
+.saveBtn:active, .cancelBtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+.urlRow{display:flex; gap:8px;}
+.urlRow input{flex:1;}
+.aiBtn{
+  font-family:'Bungee',sans-serif;
+  font-size:10.5px;
+  white-space:nowrap;
+  background:var(--lilac);
+  color:var(--ink);
+  border:2.5px solid var(--ink);
+  padding:0 14px;
+  cursor:pointer;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s, background .1s;
+  text-transform:uppercase;
+}
+.aiBtn:hover:not(:disabled){transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--ink);}
+.aiBtn:active:not(:disabled){transform:translate(1px,1px); box-shadow:1px 1px 0 var(--ink);}
+.aiBtn:disabled{opacity:.6; cursor:wait;}
+.aiNote{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  font-weight:700;
+  margin-top:8px;
+  display:none;
+}
+.aiNote.show{display:block;}
+.aiNote.success{color:#1c8a4f;}
+.aiNote.error{color:var(--red);}
+.errMsg{color:var(--red); font-family:'Space Mono',monospace; font-size:11px; font-weight:700; margin-top:-8px; margin-bottom:12px; display:none;}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+<div class="marquee">
+  <div id="marqueeTrack"></div>
+</div>
+
+<div class="header">
+  <div class="headerLeft">
+    <div class="wordmark" id="wordmark"></div>
+    <div class="tagline">// where your deploys live</div>
+  </div>
+  <button class="addBtn" onclick="openModal()">+ Add project</button>
+</div>
+
+<div class="toolbar">
+  <input class="search" id="searchInput" placeholder="search name, tag, url..." oninput="render()">
+  <div class="filters" id="filterBtns"></div>
+  <div class="stats" id="statsBar"></div>
+</div>
+
+<div class="banner"><span class="bIcon">★</span> this wall is shared — everyone sees every deploy, but only the person who added a project can remove it</div>
+
+<div class="grid" id="grid"></div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>New deploy</h2>
+    <div class="field">
+      <label>Project name *</label>
+      <input id="f_name" placeholder="e.g. nebula-api">
+    </div>
+    <div class="field">
+      <label>Link *</label>
+      <div class="urlRow">
+        <input id="f_url" placeholder="https://your-project.com">
+        <button type="button" class="aiBtn" id="analyzeBtn" onclick="analyzeUrl()">✨ Analyze</button>
+      </div>
+      <div class="aiNote" id="aiNote"></div>
+    </div>
+    <div class="errMsg" id="errMsg">Name and a valid link are required.</div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="f_desc" rows="2" placeholder="what does it do?"></textarea>
+    </div>
+    <div class="field">
+      <label>Status</label>
+      <select id="f_status">
+        <option value="live">Live</option>
+        <option value="building">Building</option>
+        <option value="down">Down</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Tags (comma separated)</label>
+      <input id="f_tags" placeholder="next.js, railway, side-project">
+    </div>
+    <div class="modalBtns">
+      <button class="cancelBtn" onclick="closeModal()">Cancel</button>
+      <button class="saveBtn" onclick="saveProject()">Save deploy</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Wordmark ----
+document.getElementById('wordmark').innerHTML =
+  'NEURA'.split('').map(c => `<span>${c}</span>`).join('');
+
+// ---- Marquee ----
+const marqueeMsg = '★ SHIP IT ★ BREAK NOTHING ★ DEPLOY WALL ★ TOUCH GRASS LATER ★ ';
+document.getElementById('marqueeTrack').innerHTML =
+  `<span>${marqueeMsg.repeat(4)}</span><span>${marqueeMsg.repeat(4)}</span>`;
+
+// ---- State ----
+let projects = [];
+let myOwnerId = null;
+let activeFilter = 'all';
+let dataLoaded = false;
+
+// ---- Owner identity (personal, private storage) ----
+async function getMyOwnerId(){
+  try{
+    const existing = await window.storage.get('owner-id', false);
+    if(existing && existing.value) return existing.value;
+  }catch(e){
+    // key not found yet, fall through to create one
+  }
+  const id = (crypto.randomUUID ? crypto.randomUUID() : 'own_' + Date.now() + '_' + Math.random().toString(36).slice(2,10));
+  try{
+    await window.storage.set('owner-id', id, false);
+  }catch(e){
+    console.error('Could not persist owner id, using session-only id', e);
+  }
+  return id;
+}
+
+// ---- Shared project storage ----
+async function loadProjects(){
+  const list = [];
+  try{
+    const keysResult = await window.storage.list('project:', true);
+    const keys = (keysResult && keysResult.keys) ? keysResult.keys : [];
+    const results = await Promise.all(keys.map(async (k) => {
+      try{
+        const res = await window.storage.get(k, true);
+        return res ? JSON.parse(res.value) : null;
+      }catch(e){
+        console.error('Failed to load', k, e);
+        return null;
+      }
+    }));
+    results.forEach(p => { if(p) list.push(p); });
+    list.sort((a,b) => (a.date < b.date ? 1 : -1));
+  }catch(e){
+    console.error('Failed to list projects', e);
+  }
+  return list;
+}
+
+async function persistProject(p){
+  await window.storage.set('project:' + p.id, JSON.stringify(p), true);
+}
+
+async function removeProject(id){
+  await window.storage.delete('project:' + id, true);
+}
+
+const filterBtnsEl = document.getElementById('filterBtns');
+const filters = [
+  {key:'all', label:'All'},
+  {key:'live', label:'Live'},
+  {key:'building', label:'Building'},
+  {key:'down', label:'Down'}
+];
+filterBtnsEl.innerHTML = filters.map(f =>
+  `<button class="filterBtn ${f.key==='all'?'active':''}" data-key="${f.key}" onclick="setFilter('${f.key}')">${f.label}</button>`
+).join('');
+
+function setFilter(key){
+  activeFilter = key;
+  document.querySelectorAll('.filterBtn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+  render();
+}
+
+function esc(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function domainOf(url){
+  try{ return new URL(url).hostname.replace('www.',''); }
+  catch(e){ return url; }
+}
+
+const STAR = '★';
+const BADGES = ['✓','⚡','♥','✎'];
+const SCRIBBLES = ['~yes~','//go','+new','ok!'];
+const CIRCLE_NOTES = {live:'SHIP\nIT', building:'WIP', down:'RIP'};
+
+// deterministic pseudo-random per project so stickers don't shuffle on every render
+function seedFrom(id){
+  return id % 7;
+}
+
+function stickerSetFor(p){
+  const seed = seedFrom(p.id);
+  const parts = [];
+
+  parts.push(`<div class="sticker tape"></div>`);
+  if(seed % 2 === 0){
+    parts.push(`<div class="sticker tape alt"></div>`);
+  }
+  if(seed % 3 !== 1){
+    parts.push(`<div class="sticker star">${STAR}</div>`);
+  }
+  parts.push(`<div class="sticker circle">${esc(CIRCLE_NOTES[p.status] || 'HI')}</div>`);
+  if(seed % 2 === 1){
+    parts.push(`<div class="sticker badge">${BADGES[seed % BADGES.length]}</div>`);
+  }
+  if(seed % 3 === 0){
+    parts.push(`<div class="sticker paperclip">📎</div>`);
+  }
+  if(seed % 4 === 2){
+    parts.push(`<div class="sticker scribble">${SCRIBBLES[seed % SCRIBBLES.length]}</div>`);
+  }
+
+  return parts.join('');
+}
+
+function render(){
+  const grid = document.getElementById('grid');
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+  let list = projects.filter(p => {
+    const matchesFilter = activeFilter === 'all' || p.status === activeFilter;
+    const hay = (p.name + ' ' + p.desc + ' ' + p.tags.join(' ') + ' ' + p.url).toLowerCase();
+    const matchesSearch = !q || hay.includes(q);
+    return matchesFilter && matchesSearch;
+  });
+
+  if(!dataLoaded){
+    grid.innerHTML = `<div class="loadingNote">loading the wall...</div>`;
+    renderStats();
+    return;
+  }
+
+  if(list.length === 0){
+    grid.innerHTML = `<div class="empty">NOTHING HERE.<span>${projects.length===0 ? 'add your first deploy to get started' : 'try a different search or filter'}</span></div>`;
+  } else {
+    grid.innerHTML = list.map(p => {
+      const isMine = p.ownerId === myOwnerId;
+      const ownerMark = isMine
+        ? `<div class="del" title="delete (yours)" onclick="handleDelete('${p.id}')">&times;</div>`
+        : '';
+      return `
+      <div class="card">
+        ${stickerSetFor(p)}
+        ${ownerMark}
+        <div class="stamp ${p.status}">${p.status}</div>
+        <h3>${esc(p.name)}</h3>
+        <p class="desc">${esc(p.desc || 'no description yet.')}</p>
+        <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div class="cardFooter">
+          <span class="meta">${esc(domainOf(p.url))}<br>${esc(p.date)}</span>
+          <a class="visit" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit →</a>
+        </div>
+      </div>
+    `;
+    }).join('');
+  }
+
+  renderStats();
+}
+
+function renderStats(){
+  const counts = {live:0, building:0, down:0};
+  projects.forEach(p => counts[p.status]++);
+  document.getElementById('statsBar').innerHTML = `
+    <span><span class="dot" style="background:var(--green)"></span><b>${counts.live}</b> live</span>
+    <span><span class="dot" style="background:var(--blue)"></span><b>${counts.building}</b> building</span>
+    <span><span class="dot" style="background:var(--red)"></span><b>${counts.down}</b> down</span>
+  `;
+}
+
+function setAiNote(msg, kind){
+  const note = document.getElementById('aiNote');
+  note.textContent = msg;
+  note.className = 'aiNote show' + (kind ? ' ' + kind : '');
+}
+function clearAiNote(){
+  const note = document.getElementById('aiNote');
+  note.textContent = '';
+  note.className = 'aiNote';
+}
+
+async function analyzeUrl(){
+  const urlInput = document.getElementById('f_url');
+  let url = urlInput.value.trim();
+  if(!url){
+    setAiNote('Paste a link first, then hit Analyze.', 'error');
+    return;
+  }
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if(!/^https?:\/\/.+\..+/.test(url)){
+    setAiNote("That link doesn't look valid yet.", 'error');
+    return;
+  }
+  urlInput.value = url;
+
+  const btn = document.getElementById('analyzeBtn');
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Looking...';
+  btn.disabled = true;
+  setAiNote('Checking out ' + domainOf(url) + '...', '');
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 4096,
+        messages: [
+          {
+            role: "user",
+            content: `Look up the website at ${url} and figure out what it actually is. ` +
+              `Search briefly, then respond with ONLY a raw JSON object as your final message, no markdown fences, no preamble, no trailing text, in exactly this shape: ` +
+              `{"name": "short project-style name, kebab-case is fine", "desc": "one factual sentence under 140 characters describing what it does", "tags": ["3 to 5 short lowercase tags for tech/category"], "status": "live"}. ` +
+              `Set "status" to "down" only if the site appears offline or unreachable, "building" if it looks like a placeholder or coming-soon page, otherwise "live". ` +
+              `If you can't find anything about the site, still return your best-guess JSON based on the URL itself rather than explaining that you couldn't find it.`
+          }
+        ],
+        tools: [{ type: "web_search_20250305", name: "web_search" }]
+      })
+    });
+
+    if(!response.ok) throw new Error('API returned ' + response.status);
+    const data = await response.json();
+
+    if(data.stop_reason === 'max_tokens'){
+      console.warn('Analyze response got cut off before finishing (max_tokens hit).');
+    }
+
+    const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+    let raw = textBlocks.join('\n').trim();
+    raw = raw.replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/```\s*$/, '').trim();
+
+    // Fall back to slicing out the first {...} block in case Claude added stray text around the JSON
+    if(!raw.startsWith('{')){
+      const start = raw.indexOf('{');
+      const end = raw.lastIndexOf('}');
+      if(start !== -1 && end !== -1 && end > start){
+        raw = raw.slice(start, end + 1);
+      }
+    }
+
+    if(!raw){
+      throw new Error('No text in response' + (data.stop_reason ? ' (stop_reason: ' + data.stop_reason + ')' : ''));
+    }
+
+    const parsed = JSON.parse(raw);
+
+    if(parsed.name) document.getElementById('f_name').value = parsed.name;
+    if(parsed.desc) document.getElementById('f_desc').value = parsed.desc;
+    if(Array.isArray(parsed.tags) && parsed.tags.length) document.getElementById('f_tags').value = parsed.tags.join(', ');
+    if(parsed.status && ['live','building','down'].includes(parsed.status)) document.getElementById('f_status').value = parsed.status;
+
+    setAiNote('✓ Filled in from AI analysis — give it a once-over before saving.', 'success');
+  }catch(e){
+    console.error('AI analyze failed:', e.message || e);
+    setAiNote('Could not analyze that link — fill in the details yourself.', 'error');
+  }finally{
+    btn.textContent = originalLabel;
+    btn.disabled = false;
+  }
+}
+
+function openModal(){
+  document.getElementById('overlay').classList.add('show');
+  const err = document.getElementById('errMsg');
+  err.style.display = 'none';
+  err.textContent = 'Name and a valid link are required.';
+  clearAiNote();
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  ['f_name','f_url','f_desc','f_tags'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f_status').value = 'live';
+  clearAiNote();
+}
+
+async function saveProject(){
+  const name = document.getElementById('f_name').value.trim();
+  let url = document.getElementById('f_url').value.trim();
+  const desc = document.getElementById('f_desc').value.trim();
+  const status = document.getElementById('f_status').value;
+  const tags = document.getElementById('f_tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+
+  if(url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+  if(!name || !/^https?:\/\/.+\..+/.test(url)){
+    document.getElementById('errMsg').style.display = 'block';
+    return;
+  }
+
+  const saveBtn = document.querySelector('.saveBtn');
+  const originalLabel = saveBtn.textContent;
+  saveBtn.textContent = 'Saving...';
+  saveBtn.disabled = true;
+
+  const id = (crypto.randomUUID ? crypto.randomUUID() : 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,8));
+  const project = {
+    id,
+    ownerId: myOwnerId,
+    name, url, desc, status, tags,
+    date: new Date().toISOString().slice(0,10)
+  };
+
+  try{
+    await persistProject(project);
+    projects.push(project);
+    closeModal();
+    render();
+  }catch(e){
+    console.error('Failed to save project', e);
+    document.getElementById('errMsg').textContent = 'Could not save right now — try again.';
+    document.getElementById('errMsg').style.display = 'block';
+  }finally{
+    saveBtn.textContent = originalLabel;
+    saveBtn.disabled = false;
+  }
+}
+
+async function handleDelete(id){
+  const p = projects.find(pr => pr.id === id);
+  if(!p) return;
+  if(p.ownerId !== myOwnerId) return; // safety net, UI already hides this for non-owners
+  try{
+    await removeProject(id);
+    projects = projects.filter(pr => pr.id !== id);
+    render();
+  }catch(e){
+    console.error('Failed to delete project', e);
+  }
+}
+
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if(e.target.id === 'overlay') closeModal();
+});
+
+async function init(){
+  render(); // show loading state immediately
+  myOwnerId = await getMyOwnerId();
+  projects = await loadProjects();
+  dataLoaded = true;
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
